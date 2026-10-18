@@ -493,9 +493,11 @@
 <script>
 (function(){
   /* LAUNCH DAY: paste the Google Play link between the quotes. Every waitlist form turns into a "Get it on Google Play" button. */
-  var PLAY_URL = "";
+  var PLAY_URL = "https://play.google.com/store/apps/details?id=app.bargin.mobile";
 
-  if (PLAY_URL) {
+  var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
+  /* iPhone visitors keep the waitlist until the App Store version is live */
+  if (PLAY_URL && !IS_IOS) {
     document.body.classList.add('live');
     document.querySelectorAll('[data-play]').forEach(function(a){ a.href = PLAY_URL; a.rel = 'noopener'; });
   }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get Bargin</title>
+<meta name="description" content="Download Bargin: know a resale bargain before you buy.">
+<meta name="robots" content="noindex">
+<script>
+(function () {
+  var PLAY = "https://play.google.com/store/apps/details?id=app.bargin.mobile";
+  var IOS = ""; // add the App Store link here once iPhone is live
+  var WAITLIST = "/#waitlist";
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
+  var target = /Android/i.test(ua) ? PLAY : isIOS ? (IOS || WAITLIST) : null;
+  if (target) location.replace(target);
+})();
+</script>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B1F3A;color:#F6F8FC;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+h1{font-size:28px;margin:0 0 8px}p{color:#A0B4D0;margin:0 0 24px}
+a{display:block;margin:10px auto;max-width:280px;padding:14px 20px;border-radius:999px;background:#34D399;color:#06281c;font-weight:700;text-decoration:none}
+a.alt{background:transparent;color:#F6F8FC;border:1px solid #2A426A}
+</style>
+</head>
+<body>
+<main>
+<h1>Get Bargin</h1>
+<p>Know if it's a bargain before you buy.</p>
+<a href="https://play.google.com/store/apps/details?id=app.bargin.mobile">Get it on Google Play</a>
+<a class="alt" href="/#waitlist">iPhone: join the waitlist</a>
+</main>
+</body>
+</html>
