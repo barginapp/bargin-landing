@@ -1,168 +1,129 @@
-"""Builds the SEO pages for bargin.app. Run from the repo root: python3 _tools/build_seo.py
-Safe to re-run: generated pages are rewritten, edits to other pages are idempotent."""
-import json, re, os, sys, datetime
-sys.path.insert(0, os.path.dirname(__file__))
-from guides_content import GUIDES
-
-SITE = "https://www.bargin.app"
-TODAY = datetime.date.today().isoformat()
-calc = open("vinted-profit-calculator.html", encoding="utf-8").read()
-style = re.search(r"<style>.*?</style>", calc, re.S).group(0)
-icon = re.search(r'<link rel="icon"[^>]*>', calc).group(0)
-header = re.search(r'<header class="site">.*?</header>', calc, re.S).group(0)
-footer = re.search(r"<footer>.*?</footer>", calc, re.S).group(0)
-fonts = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-         '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
-extra_css = """<style>
-  .prose h2{margin-top:36px;}
-  .prose ul{padding-left:20px;} .prose li{margin:6px 0;}
-  .prose b{color:var(--ink);}
-  .calc-box,.note-box{background:var(--card);border:1px solid var(--hairline);border-radius:14px;padding:16px 20px;margin:18px 0;}
-  .calc-box p{margin:6px 0;} .note-box{border-color:rgba(246,196,83,.4);color:var(--ink-soft);font-size:.92rem;}
-  .crumbs{font-size:.85rem;color:var(--ink-faint);margin:28px 0 0;} .crumbs a{color:var(--ink-soft);text-decoration:none;}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0;}
-  .gcard{display:block;background:var(--card);border:1px solid var(--hairline);border-radius:16px;padding:22px;text-decoration:none;color:var(--ink);}
-  .gcard:hover{border-color:rgba(52,211,153,.5);} .gcard span{display:block;color:var(--ink-soft);font-size:.92rem;margin-top:6px;}
-  .gcard small{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;}
-</style>"""
-
-def esc(s): return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
-def social(title, desc, url):
-    return (f'<link rel="canonical" href="{url}">\n'
-            f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="Bargin">\n'
-            f'<meta property="og:title" content="{esc(title)}">\n<meta property="og:description" content="{esc(desc)}">\n'
-            f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{SITE}/og-image.png">\n'
-            f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
-            f'<meta property="og:locale" content="en_GB">\n<meta name="twitter:card" content="summary_large_image">\n'
-            f'<meta name="twitter:title" content="{esc(title)}">\n<meta name="twitter:description" content="{esc(desc)}">\n'
-            f'<meta name="twitter:image" content="{SITE}/og-image.png">\n<meta name="theme-color" content="#0B1F3A">')
-def ld(obj): return '<script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=1) + "\n</script>"
-def faq_ld(pairs): return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in pairs]}
-def crumbs_ld(items): return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-    {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
-
-def page(title, desc, url, head_extra, main):
-    return f"""<!doctype html>
+"""Builds every page of bargin.app. Run from the repo root: python _tools/build_seo.py
+Words for guides: guides_content.py. Look: site.css. When the iPhone app is live, fill in APPSTORE."""
+import json,os,re,sys,datetime,html
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from guides_content import GUIDES,CHECKED
+H=os.path.dirname(os.path.abspath(__file__));rd=lambda f:open(os.path.join(H,f),encoding="utf-8").read()
+SITE="https://www.bargin.app";TODAY=datetime.date.today().isoformat();YEAR=TODAY[:4]
+APPSTORE=""  # e.g. "https://apps.apple.com/gb/app/id6822000773"
+KEY="sb_publishable_YUD3GaM8vUua9ys2GZW5bw_1wBSvUwa"
+PLAYBASE="https://play.google.com/store/apps/details?id=app.bargin.mobile"
+play=lambda s:PLAYBASE+"&amp;referrer=utm_source%3Dbargin.app%26utm_medium%3Dwebsite%26utm_campaign%3D"+s
+CSS=re.sub(r"\s*\n\s*","",rd("site.css"));JS=rd("site.js").replace("APPSTORE",json.dumps(APPSTORE)).replace("KEY",json.dumps(KEY)).replace("\n","");CALC=rd("calc.js").replace("\n","")
+MARK='<svg width="{0}" height="{0}" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#34D399"/><g transform="translate(50 50) scale(1.28) translate(-41.5 -47)" fill="#0B1F3A"><rect x="30" y="30" width="9" height="48" rx="4.5"/><path d="M22.5 36 34.5 18 46.5 36Z" stroke="#0B1F3A" stroke-width="3" stroke-linejoin="round"/><circle cx="47.5" cy="61" r="12.5" fill="none" stroke="#0B1F3A" stroke-width="9"/></g></svg>'
+ICON="data:image/svg+xml,"+__import__("urllib.parse",fromlist=["quote"]).quote(MARK.format(100).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))
+ld=lambda o:'<script type="application/ld+json">'+json.dumps(o,ensure_ascii=False,separators=(",",":")).replace("</","<\\/")+"</script>"
+ORG={"@type":"Organization","@id":SITE+"/#org","name":"Bargin","url":SITE+"/","logo":SITE+"/apple-touch-icon.png","email":"support@bargin.app"}
+def crumbs(n,u,guide):
+    L=[("Home",SITE+"/")]+([("Guides",SITE+"/guides.html")] if guide else [])+[(n,u)]
+    return {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":a,"item":b} for i,(a,b) in enumerate(L)]}
+def faqld(f): return {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in f]}
+def faq(f): return "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in f)
+TOOLS=[("vinted-profit-calculator","Vinted profit calculator","What you'd make after fees and postage"),("vinted-offer-calculator","Vinted offer calculator","The most you should pay for an item"),("depop-fee-calculator","Depop fee calculator","What you keep when you sell on Depop")]
+READS=[("vinted-sold-prices","How to see sold prices on Vinted","What Vinted hides, and what to use instead"),("vinted-fees-explained","Vinted fees explained","What buyers and sellers really pay"),("vinted-tax-hmrc","Vinted and tax","When HMRC needs to know, and what changes in 2027"),("how-to-flip-on-vinted","How to flip on Vinted","Buying to resell without losing money")]
+def links(skip=""): return '<div class="links">'+"".join(f'<a href="/{s}.html"><h3>{t}</h3>{d}</a>' for s,t,d in TOOLS+READS if s!=skip)+"</div>"
+def get(c,cls="btn"): return f'''<div class="ok and"><a class="{cls}" data-get href="{play(c)}">Get it on Google Play</a><span>Free for 7 days, no card</span></div>'''
+def wait(i): return f'''<div class="io"><p style="margin-top:24px;font-weight:700">The iPhone app is on its way. Leave your email and we'll tell you when it's out.</p><form class="wl" style="margin-top:12px" novalidate><label class="hp" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off"></label><input type="email" name="email" id="em{i}" aria-label="Email address" placeholder="Your email" autocomplete="email" required><button class="btn">Tell me</button></form><div class="st" role="status"></div></div>'''
+def page(path,title,desc,main,graph=(),extra="",noindex=False,home=False,og="og-image.png"):
+    url=SITE+"/"+("" if path=="index.html" else path);e=lambda s:html.escape(s,quote=True);slug=path[:-5]
+    assert len(title)<=65 or noindex,(title,len(title));assert len(desc)<=165,(path,len(desc))
+    out=f'''<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}</title>
-<meta name="description" content="{esc(desc)}">
-{social(title, desc, url)}
-{icon}
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-{fonts}
-{head_extra}
-{style}
-{extra_css}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+{'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">{chr(10)}<meta name="robots" content="max-image-preview:large,max-snippet:-1">'}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Bargin"><meta property="og:locale" content="en_GB">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Bargin: check the profit before you buy">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B1F3A">
+<link rel="icon" href="{ICON}"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/sofia-condensed.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>{CSS}</style>
+{ld({"@context":"https://schema.org","@graph":[ORG,*graph]})}
 </head>
 <body>
-{header}
-<main class="wrap">
-{main}
-</main>
-{footer}
+<header><div class="w"><a class="logo" href="/">{MARK.format(34)}Bargin</a><nav class="top" aria-label="Main"><a href="/#how">How it works</a><a href="/#pricing">Pricing</a><a href="/vinted-profit-calculator.html">Calculator</a><a href="/guides.html">Guides</a></nav><a class="btn and" data-get href="{play(slug+'-header')}">Get the app</a><a class="btn io" href="/#join">iPhone list</a></div></header>
+<main>{main}</main>
+<footer><div class="w fc"><div><a class="logo" href="/">{MARK.format(34)}<span>Bargin</span></a><p style="max-width:26em;margin-top:8px">Bargin isn't affiliated with or endorsed by Vinted or Depop. Every figure is an estimate, not financial advice.</p><p style="margin-top:12px">© {YEAR} Bargin</p></div>
+<div><strong>Free tools</strong><ul>{"".join(f'<li><a href="/{s}.html">{t}</a></li>' for s,t,_ in TOOLS)}</ul></div>
+<div><strong>Guides</strong><ul>{"".join(f'<li><a href="/{s}.html">{t}</a></li>' for s,t,_ in READS)}</ul></div>
+<div><strong>Bargin</strong><ul><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li><li><a href="/delete-account.html">Delete account</a></li><li><a href="mailto:support@bargin.app">Contact</a></li></ul></div></div></footer>
+<script>{JS}</script>{extra}
 </body>
 </html>
-"""
+'''
+    os.makedirs(os.path.dirname(path) or ".",exist_ok=True);open(path,"w",encoding="utf-8",newline="\n").write(out)
+def closing(c,i): return f'''<section class="band end" id="join"><div class="w"><h2 style="font-size:clamp(72px,18vw,170px)">Bargain?<br>Prove it.</h2>{get(c,"btn")}{wait(i)}</div></section>'''
 
-cta = """<div class="cta-band">
-    <h2>Check any listing in seconds</h2>
-    <p>Paste a Vinted or Depop link and Bargin checks what the same item has actually sold for recently, then shows your real profit.</p>
-    <a class="btn btn-primary" href="/#waitlist">Get Bargin</a>
-  </div>"""
+# ---- the real check used on the site: Levi's 512, 23 Dec 2026, 16 UK sales, price + postage (capped at £4)
+SALES=[6.34,12.94,13.74,14,15,15.89,18.74,23.44,24.99,25.5,29.99,32.98,35.99,36.99,38.99,39.99]
+def barcode():
+    x=lambda v:(v-6.34)/33.65*988;w=[9,5,13,5,9,13,5,9]
+    return '<svg class="bc" viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Sixteen sold prices from £6.34 to £39.99. Bargin priced this pair at £16.60.">'+"".join(f'<rect x="{x(v):.0f}" width="{w[i%8]}" height="100" fill="#A7F3D0"/>' for i,v in enumerate(SALES))+f'<rect x="{x(16.6):.0f}" width="12" height="120" fill="#FBBF24"/></svg>'
+JEANS='''<svg viewBox="0 0 300 330" role="img" aria-label="Drawing of light blue jeans"><path d="M72 26h156l10 60 22 262h-82L150 128l-28 220H40L62 86z" fill="#8FB6E8"/><path d="M150 128l-28 220H84L118 92z" fill="#7BA4DA"/><path d="M178 348h82L238 86l-6-34-18 60z" fill="#A5C6F0"/><path d="M72 26h156l4 24H68z" fill="#5F8AC6"/><path d="M150 50v78M68 50h164" stroke="#3E649B" stroke-width="3" fill="none"/><path d="M150 58c26 4 24 40 0 52" stroke="#E9A94B" stroke-width="3" fill="none" stroke-dasharray="6 4"/><path d="M66 62c10 26 30 34 48 34M234 62c-10 26-30 34-48 34" stroke="#3E649B" stroke-width="3" fill="none"/><circle cx="150" cy="38" r="6" fill="#E9A94B"/><path d="M92 24v28M208 24v28M128 24v28M172 24v28" stroke="#3E649B" stroke-width="7"/></svg>'''
+HFAQ=[("How accurate is it?","Bargin looks at what similar items recently sold for and uses a price towards the lower middle, so the profit is one you've a fair chance of hitting. It shows how many sales it used and how confident it is. It's still an estimate."),
+("Which apps does it work with?","Share a listing from Vinted or Depop, paste a link, or upload a screenshot of a listing from anywhere else."),
+("Are the sold prices from the UK?","UK sales come first. When there aren't enough, Bargin uses overseas ones too and tells you on the result."),
+("What does it cost?","It's free for 7 days or 15 checks, with no card. After that it's £8.99 a month for 150 checks or £15.99 for 300."),
+("Is there an iPhone app?","The Android app is on Google Play now. The iPhone version is on its way, and you can leave your email to hear when it's out.")]
+if APPSTORE: HFAQ[-1]=("Is there an iPhone app?","Yes. Bargin is on the App Store and Google Play.")
+home=f'''<section class="g" style="padding-block:clamp(30px,5vw,68px) clamp(48px,6vw,80px)"><div class="w two hero"><div><h1>Check the profit before you buy on Vinted</h1><p class="lead" style="margin-top:20px">Share any Vinted or Depop listing to Bargin. It checks what similar ones sold for, takes off the fees and postage, and shows what you'd keep.</p>{get("home-hero")}{wait(1)}</div>
+<div class="item"><div style="display:flex;justify-content:space-between;gap:12px;font-weight:700"><span>Levi's 512, light blue</span><span>Asking <s>£12</s></span></div><div class="pic">{JEANS}</div><div class="stick"><div class="r"><span>Offer £6</span><span>60% return</span></div><span class="big">+£5.11</span><strong>At £12 you'd lose £1.19</strong></div><p class="cap">A real check from 23 December 2026, based on 16 UK sales</p></div></div></section>
+<section class="band n"><div class="w"><h2>Sixteen pairs sold.<br>Here's every one.</h2><p class="lead" style="margin:18px 0 28px">Each bar is a pair of 512s that found a buyer. The amber one is where Bargin priced these: £16.60, on the cautious side of the middle.</p>{barcode()}<div class="ax"><span>£6.34</span><span>£39.99</span></div></div></section>
+<section class="band s"><div class="w two"><div><h2>Too dear? Drag it down.</h2><p class="lead" style="margin-top:16px">The same jeans at any price you like. Bargin finds the offer that still makes money, then reminds you to check for a reply.</p></div>
+<div><div id="obox" style="border-radius:12px;padding:20px;background:var(--mint);color:var(--navy)" aria-live="polite"><strong id="oword">At this offer</strong><span class="big" id="oprofit">+£5.11</span><span id="osub">potential profit</span></div><label for="offer" style="display:flex;justify-content:space-between;margin:22px 0 0;font-size:20px"><span>Your offer</span><span id="oprice">£6.00</span></label><input type="range" id="offer" min="4" max="12" step="0.5" value="6"><div class="ax" style="margin:0"><span>£4</span><span>£12 asking</span></div></div></div></section>
+<section class="band" id="how"><div class="w two"><div><h2>Two taps from the listing</h2><ol class="steps"><li><h3>Share it</h3><p>Tap Share in Vinted or Depop and pick Bargin. A pasted link or a screenshot works too.</p></li><li><h3>See what you'd keep</h3><p>The answer takes about 12 seconds, with the buyer fee and postage both ways already taken off.</p></li><li><h3>Track it to sold</h3><p>Log the offer, the buy, the listing and the sale. Bargin adds up your real profit and exports it for your records.</p></li></ol></div><div class="vid"><video src="/media/how-it-works.mp4" poster="/media/how-it-works-poster.jpg" muted loop playsinline preload="none" width="540" height="960" aria-label="Screen recording of Bargin checking a listing"></video></div></div></section>
+<section class="band y"><div class="w two"><p style="font:900 clamp(150px,42vw,330px)/.78 SofiaX,Impact,sans-serif;letter-spacing:-.03em">49</p><div><h2>of the first 100 finds would have lost money</h2><p class="lead" style="margin-top:16px">The average loss was £27.</p><p style="margin-top:12px;font-size:15px">The first 100 different listings checked with Bargin, September to December 2026. Includes our own testing.</p></div></div></section>
+<section class="band m" id="pricing"><div class="w"><h2>Free for a week</h2><p class="lead" style="margin-top:14px">No card needed, and the trial never turns into a paid plan by itself.</p><div class="plans"><div class="plan"><h3>Trial</h3><b>£0</b><span>7 days or 15 checks, whichever comes first</span></div><div class="plan hot"><h3>Pro</h3><b>£8.99</b><span>150 checks a month, about 6p each</span></div><div class="plan"><h3>Pro+</h3><b>£15.99</b><span>300 checks a month, about 5p each</span></div></div><p style="margin-top:18px">Need a few more? Add 25 checks for £2.99 or 75 for £6.99. They never expire.</p>{get("home-pricing")}</div></section>
+<section class="band"><div class="w"><h2>Free tools and guides</h2>{links()}</div></section>
+<section class="band" style="padding-top:0" id="faq"><div class="w"><h2 style="margin-bottom:22px">Questions</h2>{faq(HFAQ)}</div></section>{closing("home-close",2)}'''
+page("index.html","Vinted Profit Checker for UK Resellers | Bargin","Check the profit on a Vinted or Depop listing before you buy. Bargin finds real sold prices, takes off fees and postage, and shows what you'd keep. Free trial.",home,
+ [{"@type":"WebSite","@id":SITE+"/#site","name":"Bargin","alternateName":["Bargin app","bargin.app"],"url":SITE+"/","inLanguage":"en-GB","publisher":{"@id":SITE+"/#org"}},
+  {"@type":"MobileApplication","name":"Bargin","operatingSystem":"Android"+(", iOS" if APPSTORE else ""),"applicationCategory":"ShoppingApplication","url":SITE+"/","downloadUrl":PLAYBASE,"installUrl":PLAYBASE,"image":SITE+"/og-image.png","description":"Checks the resale profit on Vinted and Depop listings for UK resellers.","publisher":{"@id":SITE+"/#org"},"offers":[{"@type":"Offer","name":n,"price":p,"priceCurrency":"GBP"} for n,p in(("Free trial","0"),("Pro, monthly","8.99"),("Pro+, monthly","15.99"))]},faqld(HFAQ)],home=True)
 
-related_all = [("vinted-profit-calculator", "Tool", "Vinted profit calculator", "Work out your real profit, fees and postage included."),
-               ("depop-fee-calculator", "Tool", "Depop fee calculator", "See what you keep after Depop's payment fee."),
-               ("vinted-fees-explained", "Guide", "Vinted fees explained", "Buyer Protection, postage and what sellers pay."),
-               ("vinted-tax-hmrc", "Guide", "Vinted and HMRC tax rules", "The 30-item rule and when resellers owe tax."),
-               ("how-to-flip-on-vinted", "Guide", "How to flip on Vinted", "A beginner's guide to reselling for profit.")]
-def related(exclude):
-    cards = "".join(f'<a class="gcard" href="/{s}.html"><small>{k}</small>{t}<span>{d}</span></a>' for s, k, t, d in related_all if s != exclude)
-    return f'<section class="info"><div class="prose"><h2>More free tools and guides</h2></div><div class="cards">{cards}</div></section>'
+# ---- calculators
+def seg(n,opts,on): return f'<div class="seg" role="radiogroup" aria-label="{"Where you buy" if n=="buy" else "Where you sell"}">'+"".join(f'<label><input type="radio" name="{n}" value="{v}"{" checked" if v==on else ""}><span>{t}</span></label>' for v,t in opts)+"</div>"
+def fld(i,l,v,h=""): return f'<div><label for="{i}">{l}</label><div class="pre"><input id="{i}" inputmode="decimal" autocomplete="off" value="{v}"></div>{f"<div class=hint>{h}</div>" if h else ""}</div>'
+OPT=[("vinted","Vinted"),("depop","Depop"),("other","Other")]
+def tool(slug,h1,title,desc,lead,mode,sell,body,f):
+    offer=mode=="offer"
+    buyf=(f'<div class="f2">{fld("want","Profit you want","10.00")}{fld("pin","Delivery to you","1.99","Copy it from the listing")}</div>' if offer else f'<div class="f2">{fld("price","Item price","12.00")}{fld("bfee","Buyer fee","1.30","Estimated. Type the real one if you know it")}</div><div class="f2">{fld("pin","Delivery to you","1.99","Copy it from the listing")}<div></div></div>')
+    form=f'''<form id="calc" data-mode="{mode}" onsubmit="return false"><fieldset><legend>Buying</legend>{seg("buy",[OPT[0],OPT[1],("other","Car boot")],"vinted")}{buyf}</fieldset><fieldset><legend>Selling</legend>{seg("sell",OPT,sell)}<div class="f2">{fld("sale","Sells for","25.00","What similar ones sold for")}{fld("pout","Postage you pay","0.00","Usually £0")}</div><div id="dep" hidden class="f2">{fld("bpost","Postage the buyer pays","3.00","Depop's fee applies to this too")}<div><label style="display:flex;gap:10px;align-items:center;min-height:52px;margin-top:28px"><input type="checkbox" id="boost" style="width:24px;height:24px;min-height:0;flex:none">Boosted (12%)</label></div></div><div id="oth" hidden class="f2"><div><label for="pct">Selling fee %</label><input id="pct" inputmode="decimal" value="10"></div>{fld("fix","Plus fixed fee","0.30")}</div></fieldset><div class="mini" aria-hidden="true"><span id="mword"></span><b id="mbig"></b></div></form>'''
+    rows=[("lfee","Buyer fee at that price"),("lpin","Delivery to you"),("ltot","Total you'd pay"),("ltake","You'd take home")] if offer else [("lcost","Total you pay"),("lsale","Sells for"),("lsf","Selling fees"),("lpo","Postage you pay"),("ltake","You take home")]
+    out=f'''<div class="out" id="out" aria-live="polite"><strong id="word"></strong><span class="big" id="big">£0</span><span id="sub"></span><dl>{"".join(f'<div><dt>{t}</dt><dd id="{i}"></dd></div>' for i,t in rows)}</dl></div>'''
+    url=f"{SITE}/{slug}.html"
+    main=f'''<section class="g head"><div class="w"><h1>{h1}</h1><p class="lead">{lead}</p></div></section><section style="padding-block:32px 20px"><div class="w calc">{form}{out}</div></section>
+<section style="padding-block:20px 56px"><div class="w"><div class="prose">{body}<h2>Questions</h2>{faq(f)}<p class="when" style="margin-top:22px">Fees checked {CHECKED}. Platforms change them, so go by what the listing shows.</p></div></div></section>
+<section class="band s"><div class="w"><h2>Don't know what it sells for?</h2><p class="lead" style="margin-top:14px">That's the hard part. Share the listing to Bargin and it finds the sold prices for you, then does this whole sum.</p>{get(slug)}{wait(3)}</div></section><section class="band"><div class="w"><h2>More free tools and guides</h2>{links(slug)}</div></section>'''
+    page(slug+".html",title,desc,main,[{"@type":"WebApplication","name":h1,"url":url,"applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":True,"inLanguage":"en-GB","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@id":SITE+"/#org"},"dateModified":TODAY},crumbs(h1,url,False),faqld(f)],extra=f"<script>{CALC}</script>")
+FEES='''<div class="tb"><table><thead><tr><th></th><th>When you buy</th><th>When you sell</th></tr></thead><tbody><tr><td><strong>Vinted</strong></td><td>Usually 3% to 8% plus 30p to 80p</td><td>Nothing</td></tr><tr><td><strong>Depop</strong></td><td>Up to 5% plus up to £1</td><td>2.9% plus 30p, on price and postage</td></tr></tbody></table></div>'''
+tool("vinted-profit-calculator","Vinted profit calculator","Vinted Profit Calculator UK: Fees and Postage (2027)","Free Vinted profit calculator for UK resellers. Add the price, buyer fee and delivery, and see what you'd make on Vinted, Depop or anywhere else.","Put in what it costs and what it sells for. You'll see your profit after the buyer fee, delivery and any selling fees.","profit","vinted",
+f'''<h2>How the sum works</h2><p>Your cost is the item price, plus the buyer fee, plus delivery. What you take home is the sale price, less selling fees and any postage you cover. The difference is your profit.</p>{FEES}<p>Vinted's fee now varies by item. The calculator starts with 5% plus 70p, which sits inside Vinted's published range. The listing shows the real total, so type that in if you have it. There's more in our <a href="/vinted-fees-explained.html">guide to Vinted fees</a>.</p><h2>What counts as a good return?</h2><p>Return is profit divided by what you paid. Doubling your money is 100%. A high return on a £3 item can still be a poor use of an evening, so look at the pounds as well.</p>''',
+[("Does Vinted take a percentage when I sell?","No. UK private sellers keep the full price. The buyer pays the fee."),("Which sale price should I use?","What similar items have sold for recently, not what people are asking. Take the lower middle if you're unsure."),("Does it work for car boot or charity shop finds?","Yes. Choose Car boot under Buying and the buyer fee drops to zero.")])
+tool("vinted-offer-calculator","Vinted offer calculator","Vinted Offer Calculator UK: The Most You Should Pay","Work out your top offer on Vinted. Enter what it sells for and the profit you want, and get the highest price to pay after fees and delivery.","Say what it sells for and what you want to make. This works backwards to the most you should offer.","offer","vinted",
+'''<h2>How to use the number</h2><p>Treat it as a ceiling, not an opening offer. Start a little under it so there's room to meet in the middle, and walk away if the seller won't come down to it.</p><h2>Make an offer sellers accept</h2><ul><li>Go for items that have been up a while. A new listing rarely gets cut on day one.</li><li>Ask about a bundle. One delivery charge across three items is a real saving.</li><li>Keep it polite and be ready to pay straight away.</li></ul><h2>The sum behind it</h2><p>Take the sale price, less selling fees and postage. Subtract the profit you want and the delivery to you. What's left has to cover the item and the buyer fee, so we take the fee out and round down to the nearest 50p.</p>''',
+[("What's a fair offer on Vinted?","One that works for both of you. Work out your ceiling first, then look at how long it's been listed and what similar ones cost."),("Why is my top offer so low?","Usually because delivery and the buyer fee take a big bite out of cheap items. If it's £0, there's no price that hits your target."),("Does it include Vinted's fee?","Yes, estimated at 5% plus 70p. Vinted's real fee varies by item.")])
+tool("depop-fee-calculator","Depop fee calculator","Depop Fee Calculator UK: What You Keep (2027)","Free Depop fee calculator for UK sellers. See what you keep after the 2.9% plus 30p payment fee, with postage and the 12% boosting fee included.","Depop UK has no selling fee, but it takes 2.9% plus 30p to process the payment. See what's left, and your profit if you bought it to resell.","profit","depop",
+f'''<h2>What Depop charges UK sellers</h2><p><a href="https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges" rel="nofollow">Depop's own fee page</a> lists no selling fee in the UK and a payment processing fee of 2.9% plus 30p. It's worked out on the item price plus postage, which is why this calculator asks what the buyer pays for delivery.</p><p>Boosting is optional. On new UK listings it costs 12% of the item price when a boosted listing sells.</p><div class="tb"><table><thead><tr><th>Sale</th><th>Fee</th><th>You keep</th></tr></thead><tbody><tr><td>£10 + £3 postage</td><td>£0.68</td><td>£9.32</td></tr><tr><td>£25 + £3 postage</td><td>£1.11</td><td>£23.89</td></tr><tr><td>£60 + £4 postage</td><td>£2.16</td><td>£57.84</td></tr></tbody></table></div><h2>What Depop buyers pay</h2><p>Buyers pay a marketplace fee of up to 5% of the item price plus up to £1. If you buy on Depop to resell, count it as part of your cost. The calculator uses the maximum.</p><h2>Depop or Vinted?</h2>{FEES}<p>Vinted takes nothing from sellers. Depop can still win if your item sells for more there, so compare what you'd keep, not the fee.</p>''',
+[("Does Depop still take 10%?","Not in the UK. The 10% selling fee went in March 2024. You still pay 2.9% plus 30p to process each payment."),("Is Depop's fee charged on postage?","Yes. It's worked out on the item price plus postage and any tax."),("How much does boosting cost?","12% of the item price on new UK listings, charged when a boosted listing sells.")])
 
-written = []
+# ---- guides
 for g in GUIDES:
-    url = f"{SITE}/{g['slug']}.html"
-    faqs = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in g["faq"])
-    head_extra = "\n".join([
-        ld({"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["desc"],
-            "mainEntityOfPage": url, "image": f"{SITE}/og-image.png", "inLanguage": "en-GB",
-            "datePublished": "2026-09-29", "dateModified": TODAY,
-            "author": {"@type": "Organization", "name": "Bargin", "url": SITE},
-            "publisher": {"@type": "Organization", "name": "Bargin", "url": SITE}}),
-        ld(faq_ld(g["faq"])),
-        ld(crumbs_ld([("Home", SITE + "/"), ("Guides", SITE + "/guides.html"), (g["h1"], url)]))])
-    main = f"""<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides.html">Guides</a> › {g['h1']}</nav>
-  <article class="intro prose">
-    <span class="eyebrow">{g['eyebrow']}</span>
-    <h1>{g['h1']}</h1>
-    {g['body']}
-    <h2>Questions</h2>
-    {faqs}
-  </article>
-  {related(g['slug'])}
-  {cta}"""
-    open(f"{g['slug']}.html", "w", encoding="utf-8").write(page(g["title"], g["desc"], url, head_extra, main))
-    written.append(g["slug"])
-
-# Guides hub
-hub_url = f"{SITE}/guides.html"
-hub_cards = "".join(f'<a class="gcard" href="/{s}.html"><small>{k}</small>{t}<span>{d}</span></a>' for s, k, t, d in related_all)
-open("guides.html", "w", encoding="utf-8").write(page(
-    "Free Reselling Tools & Guides for Vinted and Depop (UK) — Bargin",
-    "Free calculators and plain-English guides for UK Vinted and Depop resellers: fees, profit, tax and how to flip for profit.",
-    hub_url, ld(crumbs_ld([("Home", SITE + "/"), ("Guides", hub_url)])),
-    f"""<div class="intro"><span class="eyebrow">Free · UK resellers</span><h1>Reselling tools and guides</h1>
-  <p class="lede">Everything you need to flip on Vinted and Depop without losing money: calculators, fee breakdowns and the tax rules in plain English.</p></div>
-  <div class="cards">{hub_cards}</div>
-  {cta}"""))
-written.append("guides")
-
-# Depop fee calculator: same tool, Depop-first
-dep = calc
-dep = dep.replace("<title>Vinted Profit Calculator (UK, 2026) — Bargin</title>", "<title>Depop Fee Calculator (UK, 2026): What You Keep After Fees — Bargin</title>")
-dep = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Free Depop fee calculator for UK sellers. Depop has no selling fee, but charges 2.9% + £0.30 payment processing. See what you keep and your real profit on a flip.">', dep, 1)
-dep = dep.replace("vinted-profit-calculator.html", "depop-fee-calculator.html")
-dep = dep.replace('<h1>Vinted profit calculator</h1>', '<h1>Depop fee calculator</h1>')
-dep = dep.replace("Work out what you'll really make on a flip before you buy. Includes Vinted Buyer Protection, Depop payment fees and postage.",
-                  "See what you keep after Depop's payment processing fee, and your real profit on a flip. Works for Vinted too.")
-dep = dep.replace("var buy = 'vinted', sell = 'vinted';", "var buy = 'vinted', sell = 'depop';")
-dep = dep.replace('<button type="button" data-sell="vinted" aria-pressed="true">', '<button type="button" data-sell="vinted" aria-pressed="false">')
-dep = dep.replace('<button type="button" data-sell="depop" aria-pressed="false">', '<button type="button" data-sell="depop" aria-pressed="true">')
-dep = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="Depop Fee Calculator (UK, 2026)">', dep)
-dep = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="What you keep after Depop fees, and your real profit.">', dep)
-open("depop-fee-calculator.html", "w", encoding="utf-8").write(dep)
-written.append("depop-fee-calculator")
-
-# Add social image + related links to both calculators (idempotent)
-for f in ["vinted-profit-calculator.html", "depop-fee-calculator.html"]:
-    s = open(f, encoding="utf-8").read()
-    if "og:image" not in s:
-        s = s.replace('<meta property="og:type" content="website">',
-                      '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Bargin">\n'
-                      f'<meta property="og:image" content="{SITE}/og-image.png">\n<meta property="og:locale" content="en_GB">\n'
-                      '<meta name="twitter:card" content="summary_large_image">\n'
-                      f'<meta name="twitter:image" content="{SITE}/og-image.png">\n<meta name="theme-color" content="#0B1F3A">')
-    s = s.replace('<html lang="en">', '<html lang="en-GB">')
-    if "gcard" not in s:
-        s = s.replace("</style>", extra_css.replace("<style>", "").replace("</style>", "") + "</style>", 1)
-        slug = f[:-5]
-        s = s.replace('  <div class="cta-band">', related(slug) + '\n  <div class="cta-band">', 1)
-    open(f, "w", encoding="utf-8").write(s)
-
-# 404
-open("404.html", "w", encoding="utf-8").write(page("Page not found — Bargin", "This page doesn't exist.", SITE + "/404.html",
-    '<meta name="robots" content="noindex">',
-    f"""<div class="intro"><h1>That page doesn't exist</h1><p class="lede">It may have moved. Try one of these instead.</p></div>
-  <div class="cards">{hub_cards}</div>"""))
-
-# robots + sitemap
-pages = [("", "1.0"), ("vinted-profit-calculator.html", "0.9"), ("depop-fee-calculator.html", "0.8"), ("guides.html", "0.7")] + \
-        [(g["slug"] + ".html", "0.7") for g in GUIDES] + [("privacy.html", "0.2"), ("terms.html", "0.2"), ("delete-account.html", "0.1")]
-open("sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    "".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n" for p, pr in pages) + "</urlset>\n")
-open("robots.txt", "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nDisallow: /_tools/\n\nSitemap: {SITE}/sitemap.xml\n")
-print("written:", written)
+    u=f"{SITE}/{g['slug']}.html"
+    main=f'''<section class="g head"><div class="w"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides.html">Guides</a></nav><h1>{g['h1']}</h1><p class="lead">{g['lead']}</p></div></section><section style="padding-block:10px 56px"><div class="w"><article class="prose">{g['body']}<h2>Questions</h2>{faq(g['faq'])}<p class="when" style="margin-top:22px">By Bargin. Checked {CHECKED}.</p></article></div></section>
+<section class="band s"><div class="w"><h2>Check a listing in seconds</h2><p class="lead" style="margin-top:14px">Share it from Vinted or Depop and see what you'd keep.</p>{get(g['slug'])}{wait(3)}</div></section><section class="band"><div class="w"><h2>More free tools and guides</h2>{links(g['slug'])}</div></section>'''
+    page(g["slug"]+".html",g["title"],g["desc"],main,[{"@type":"Article","headline":g["h1"],"description":g["desc"],"mainEntityOfPage":u,"image":SITE+"/og-image.png","inLanguage":"en-GB","datePublished":g["date"],"dateModified":TODAY,"author":{"@id":SITE+"/#org"},"publisher":{"@id":SITE+"/#org"}},crumbs(g["h1"],u,True),faqld(g["faq"])])
+page("guides.html","Vinted and Depop Tools and Guides for UK Resellers | Bargin","Free calculators and plain guides for reselling on Vinted and Depop in the UK: fees, offers, sold prices, tax and how to flip without losing money.",f'''<section class="g head"><div class="w"><h1>Tools and guides for resellers</h1><p class="lead">Free, and written for people buying and selling in the UK.</p></div></section><section class="band"><div class="w">{links()}</div></section>{closing("guides",3)}''',[crumbs("Guides",SITE+"/guides.html",False)])
+page("404.html","Page not found | Bargin","This page doesn't exist.",f'''<section class="g head"><div class="w"><h1>That page isn't here</h1><p class="lead">It may have moved. One of these might be what you're after.</p></div></section><section class="band"><div class="w">{links()}</div></section>''',noindex=True)
+# ---- legal: words live in _tools/legal/*.html and are only wrapped here
+for s,t,d in(("privacy","Privacy Policy | Bargin","How Bargin collects, uses and protects your data, and the rights you have over it."),("terms","Terms of Service | Bargin","The terms for using Bargin: trials, plans, cancelling, scan packs and fair use."),("delete-account","Delete your Bargin account","How to delete your Bargin account or some of your data, in the app or by email.")):
+    b=rd(f"legal/{s}.html");h=re.search(r"<h1>(.*?)</h1>",b).group(1);page(s+".html",t,d,f'<section class="g head"><div class="w"><h1>{h}</h1></div></section><section style="padding-block:24px 64px"><div class="w"><div class="prose">{b.split("</h1>",1)[1]}</div></div></section>')
+# ---- /get: straight to the right store
+open("get/index.html","w",encoding="utf-8",newline="\n").write(f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Get Bargin</title><meta name="robots" content="noindex"><script>(function(){{var u=navigator.userAgent,i=/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&"ontouchend" in document),a={json.dumps(APPSTORE)},t=/Android/i.test(u)?"{PLAYBASE}&referrer=utm_source%3Dsocial%26utm_medium%3Dbio":i?(a||"/#join"):null;if(t)location.replace(t)}})()</script><style>{CSS}</style></head><body class="g"><main class="w band"><h1>Get Bargin</h1><p class="lead" style="margin-top:16px">Check the profit before you buy.</p><div class="ok"><a class="btn" href="{PLAYBASE}">Get it on Google Play</a><a class="btn alt" href="{APPSTORE or '/#join'}">{"Download on the App Store" if APPSTORE else "iPhone: join the list"}</a></div></main></body></html>''')
+P=[("",1),*[(s+".html",.9) for s,_,_ in TOOLS],*[(s+".html",.8) for s,_,_ in READS],("guides.html",.6),("privacy.html",.1),("terms.html",.1),("delete-account.html",.1)]
+open("sitemap.xml","w",encoding="utf-8",newline="\n").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n" for p,_ in P)+"</urlset>\n")
+open("robots.txt","w",encoding="utf-8",newline="\n").write(f"User-agent: *\nAllow: /\nDisallow: /_tools/\n\nSitemap: {SITE}/sitemap.xml\n")
+print("built",len(P)+2,"pages")
