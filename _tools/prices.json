@@ -1,0 +1,739 @@
+{
+ "checked": "29 December 2026",
+ "items": {
+  "beaufort": {
+   "name": "Beaufort wax jacket",
+   "n": 79,
+   "lo": 68,
+   "mid": 103,
+   "hi": 140,
+   "top": 67.0
+  },
+  "bedale": {
+   "name": "Bedale wax jacket",
+   "n": 75,
+   "lo": 80,
+   "mid": 119,
+   "hi": 150,
+   "top": 83.0
+  },
+  "international": {
+   "name": "International wax jacket",
+   "n": 85,
+   "lo": 72,
+   "mid": 85,
+   "hi": 130,
+   "top": 63.0
+  },
+  "liddesdale": {
+   "name": "Liddesdale quilted jacket",
+   "n": 43,
+   "lo": 19,
+   "mid": 30,
+   "hi": 44,
+   "top": 8.0
+  },
+  "gilet": {
+   "name": "Gilet",
+   "n": 70,
+   "lo": 30,
+   "mid": 43,
+   "hi": 57,
+   "top": 21.0
+  },
+  "retrox": {
+   "name": "Retro-X fleece",
+   "n": 51,
+   "lo": 45,
+   "mid": 62,
+   "hi": 94,
+   "top": 35.5
+  },
+  "snapt": {
+   "name": "Synchilla Snap-T fleece",
+   "n": 104,
+   "lo": 43,
+   "mid": 61,
+   "hi": 80,
+   "top": 36.0
+  },
+  "better": {
+   "name": "Better Sweater fleece",
+   "n": 88,
+   "lo": 31,
+   "mid": 40,
+   "hi": 48,
+   "top": 21.0
+  },
+  "down": {
+   "name": "Down Sweater jacket",
+   "n": 67,
+   "lo": 56,
+   "mid": 80,
+   "hi": 94,
+   "top": 47.5
+  },
+  "baggies": {
+   "name": "Baggies shorts",
+   "n": 54,
+   "lo": 17,
+   "mid": 26,
+   "hi": 35,
+   "top": 8.5
+  },
+  "nuptse": {
+   "name": "Nuptse puffer jacket",
+   "n": 68,
+   "lo": 44,
+   "mid": 54,
+   "hi": 79,
+   "top": 29.5
+  },
+  "denali": {
+   "name": "Denali fleece",
+   "n": 80,
+   "lo": 15,
+   "mid": 22,
+   "hi": 36,
+   "top": 3.5
+  },
+  "glacier": {
+   "name": "Glacier fleece",
+   "n": 73,
+   "lo": 14,
+   "mid": 18,
+   "hi": 21,
+   "top": 3.0
+  },
+  "gore": {
+   "name": "Gore-Tex jacket",
+   "n": 79,
+   "lo": 30,
+   "mid": 51,
+   "hi": 94,
+   "top": 21.0
+  },
+  "borealis": {
+   "name": "Borealis backpack",
+   "n": 45,
+   "lo": 33,
+   "mid": 39,
+   "hi": 52,
+   "top": 20.0
+  },
+  "l501": {
+   "name": "501 jeans",
+   "n": 46,
+   "lo": 16,
+   "mid": 20,
+   "hi": 24,
+   "top": 4.0
+  },
+  "l512": {
+   "name": "512 slim taper jeans",
+   "n": 77,
+   "lo": 12,
+   "mid": 16,
+   "hi": 22,
+   "top": 2.0
+  },
+  "trucker": {
+   "name": "Denim trucker jacket",
+   "n": 38,
+   "lo": 21,
+   "mid": 35,
+   "hi": 53,
+   "top": 15.0
+  },
+  "sherpa": {
+   "name": "Sherpa denim jacket",
+   "n": 98,
+   "lo": 28,
+   "mid": 36,
+   "hi": 50,
+   "top": 18.0
+  },
+  "ribcage": {
+   "name": "Ribcage jeans",
+   "n": 62,
+   "lo": 14,
+   "mid": 22,
+   "hi": 28,
+   "top": 2.5
+  },
+  "detroit": {
+   "name": "Detroit jacket",
+   "n": 49,
+   "lo": 88,
+   "mid": 114,
+   "hi": 156,
+   "top": 77.5
+  },
+  "active": {
+   "name": "Active hooded jacket",
+   "n": 48,
+   "lo": 59,
+   "mid": 89,
+   "hi": 131,
+   "top": 51.5
+  },
+  "wiphood": {
+   "name": "WIP hoodie",
+   "n": 38,
+   "lo": 20,
+   "mid": 30,
+   "hi": 35,
+   "top": 8.0
+  },
+  "wiptee": {
+   "name": "WIP T-shirt",
+   "n": 21,
+   "lo": 8,
+   "mid": 9,
+   "hi": 13,
+   "top": 0
+  },
+  "quarter": {
+   "name": "Quarter zip",
+   "n": 37,
+   "lo": 20,
+   "mid": 29,
+   "hi": 39,
+   "top": 9.5
+  },
+  "cable": {
+   "name": "Cable knit jumper",
+   "n": 33,
+   "lo": 22,
+   "mid": 30,
+   "hi": 35,
+   "top": 13.5
+  },
+  "harrington": {
+   "name": "Harrington jacket",
+   "n": 100,
+   "lo": 39,
+   "mid": 57,
+   "hi": 80,
+   "top": 29.5
+  },
+  "oxford": {
+   "name": "Oxford shirt",
+   "n": 56,
+   "lo": 14,
+   "mid": 18,
+   "hi": 21,
+   "top": 3.0
+  },
+  "rugby": {
+   "name": "Rugby shirt",
+   "n": 94,
+   "lo": 35,
+   "mid": 43,
+   "hi": 55,
+   "top": 23.5
+  },
+  "tech": {
+   "name": "Tech Fleece hoodie",
+   "n": 24,
+   "lo": 15,
+   "mid": 27,
+   "hi": 53,
+   "top": 3.0
+  },
+  "am95": {
+   "name": "Air Max 95 trainers",
+   "n": 40,
+   "lo": 30,
+   "mid": 43,
+   "hi": 84,
+   "top": 21.0
+  },
+  "windrunner": {
+   "name": "Windrunner jacket",
+   "n": 46,
+   "lo": 16,
+   "mid": 30,
+   "hi": 46,
+   "top": 5.5
+  },
+  "dunk": {
+   "name": "Dunk Low trainers",
+   "n": 38,
+   "lo": 14,
+   "mid": 29,
+   "hi": 46,
+   "top": 3.0
+  },
+  "samba": {
+   "name": "Samba trainers",
+   "n": 37,
+   "lo": 19,
+   "mid": 31,
+   "hi": 39,
+   "top": 14.0
+  },
+  "gazelle": {
+   "name": "Gazelle trainers",
+   "n": 50,
+   "lo": 16,
+   "mid": 25,
+   "hi": 39,
+   "top": 7.0
+  },
+  "spezial": {
+   "name": "Handball Spezial trainers",
+   "n": 21,
+   "lo": 35,
+   "mid": 38,
+   "hi": 49,
+   "top": 23.0
+  },
+  "firebird": {
+   "name": "Firebird track top",
+   "n": 39,
+   "lo": 23,
+   "mid": 35,
+   "hi": 44,
+   "top": 16.5
+  },
+  "overshirt": {
+   "name": "Overshirt",
+   "n": 86,
+   "lo": 110,
+   "mid": 153,
+   "hi": 188,
+   "top": 109.0
+  },
+  "knit": {
+   "name": "Knitted jumper",
+   "n": 69,
+   "lo": 56,
+   "mid": 81,
+   "hi": 119,
+   "top": 52.5
+  },
+  "sitee": {
+   "name": "T-shirt",
+   "n": 39,
+   "lo": 16,
+   "mid": 22,
+   "hi": 46,
+   "top": 5.5
+  },
+  "d1460": {
+   "name": "1460 boots",
+   "n": 53,
+   "lo": 40,
+   "mid": 71,
+   "hi": 90,
+   "top": 35.0
+  },
+  "jadon": {
+   "name": "Jadon platform boots",
+   "n": 84,
+   "lo": 47,
+   "mid": 72,
+   "hi": 88,
+   "top": 38.0
+  },
+  "d1461": {
+   "name": "1461 shoes",
+   "n": 61,
+   "lo": 29,
+   "mid": 40,
+   "hi": 71,
+   "top": 21.0
+  },
+  "chelsea": {
+   "name": "2976 Chelsea boots",
+   "n": 81,
+   "lo": 58,
+   "mid": 83,
+   "hi": 98,
+   "top": 54.5
+  },
+  "mie": {
+   "name": "Made in England boots",
+   "n": 79,
+   "lo": 50,
+   "mid": 72,
+   "hi": 120,
+   "top": 43.0
+  },
+  "beta": {
+   "name": "Beta jacket",
+   "n": 44,
+   "lo": 126,
+   "mid": 194,
+   "hi": 248,
+   "top": 121.0
+  },
+  "atom": {
+   "name": "Atom hoody",
+   "n": 91,
+   "lo": 92,
+   "mid": 110,
+   "hi": 148,
+   "top": 83.0
+  },
+  "gamma": {
+   "name": "Gamma jacket",
+   "n": 71,
+   "lo": 79,
+   "mid": 103,
+   "hi": 134,
+   "top": 73.5
+  },
+  "covert": {
+   "name": "Covert fleece",
+   "n": 78,
+   "lo": 51,
+   "mid": 71,
+   "hi": 83,
+   "top": 44.5
+  },
+  "align": {
+   "name": "Align leggings",
+   "n": 40,
+   "lo": 16,
+   "mid": 19,
+   "hi": 22,
+   "top": 3.0
+  },
+  "define": {
+   "name": "Define jacket",
+   "n": 27,
+   "lo": 22,
+   "mid": 35,
+   "hi": 50,
+   "top": 16.0
+  },
+  "scuba": {
+   "name": "Scuba hoodie",
+   "n": 33,
+   "lo": 15,
+   "mid": 25,
+   "hi": 39,
+   "top": 6.5
+  },
+  "belt": {
+   "name": "Everywhere belt bag",
+   "n": 21,
+   "lo": 14,
+   "mid": 19,
+   "hi": 22,
+   "top": 2.0
+  }
+ },
+ "splits": {
+  "detroit_old": {
+   "a": 150,
+   "an": 28,
+   "b": 98,
+   "bn": 21
+  },
+  "active_old": {
+   "a": 106,
+   "an": 22,
+   "b": 78,
+   "bn": 26
+  },
+  "nuptse_96": {
+   "a": 88,
+   "an": 13,
+   "b": 45,
+   "bn": 55
+  },
+  "nuptse_kr": {
+   "a": 44,
+   "an": 19,
+   "b": 68,
+   "bn": 49
+  },
+  "denali_w": {
+   "a": 15,
+   "an": 28,
+   "b": 26,
+   "bn": 52
+  },
+  "glacier_w": {
+   "a": 14,
+   "an": 18,
+   "b": 20,
+   "bn": 55
+  },
+  "gore_sum": {
+   "a": 66,
+   "an": 37,
+   "b": 39,
+   "bn": 42
+  },
+  "snapt_w": {
+   "a": 43,
+   "an": 13,
+   "b": 64,
+   "bn": 91
+  },
+  "snapt_old": {
+   "a": 82,
+   "an": 30,
+   "b": 60,
+   "bn": 74
+  },
+  "better_w": {
+   "a": 28,
+   "an": 17,
+   "b": 41,
+   "bn": 71
+  },
+  "retrox_c": {
+   "a": 82,
+   "an": 25,
+   "b": 50,
+   "bn": 26
+  },
+  "atom_w": {
+   "a": 77,
+   "an": 13,
+   "b": 121,
+   "bn": 78
+  },
+  "covert_w": {
+   "a": 56,
+   "an": 27,
+   "b": 76,
+   "bn": 51
+  },
+  "beta_lt": {
+   "a": 143,
+   "an": 14,
+   "b": 208,
+   "bn": 30
+  },
+  "gilet_w": {
+   "a": 25,
+   "an": 14,
+   "b": 45,
+   "bn": 56
+  },
+  "jadon_w": {
+   "a": 50,
+   "an": 16,
+   "b": 76,
+   "bn": 68
+  },
+  "d1460_w": {
+   "a": 52,
+   "an": 16,
+   "b": 74,
+   "bn": 37
+  },
+  "d1461_e": {
+   "a": 58,
+   "an": 14,
+   "b": 40,
+   "bn": 47
+  },
+  "trucker_old": {
+   "a": 46,
+   "an": 19,
+   "b": 27,
+   "bn": 19
+  },
+  "beaufort_c": {
+   "a": 127,
+   "an": 20,
+   "b": 98,
+   "bn": 59
+  },
+  "intl_o": {
+   "a": 120,
+   "an": 42,
+   "b": 74,
+   "bn": 43
+  },
+  "d2976_w": {
+   "a": 108,
+   "an": 18,
+   "b": 74,
+   "bn": 63
+  },
+  "overshirt_nm": {
+   "a": 166,
+   "an": 12,
+   "b": 151,
+   "bn": 74
+  },
+  "rugby_old": {
+   "a": 43,
+   "an": 26,
+   "b": 43,
+   "bn": 68
+  },
+  "harr_old": {
+   "a": 52,
+   "an": 26,
+   "b": 57,
+   "bn": 74
+  },
+  "oxford_fit": {
+   "a": 18,
+   "an": 15,
+   "b": 18,
+   "bn": 41
+  },
+  "borealis_c": {
+   "a": 51,
+   "an": 12,
+   "b": 36,
+   "bn": 33
+  },
+  "am95_b": {
+   "a": 37,
+   "an": 20,
+   "b": 51,
+   "bn": 20
+  },
+  "gaz_w": {
+   "a": 20,
+   "an": 21,
+   "b": 33,
+   "bn": 29
+  },
+  "d1460_b": {
+   "a": 50,
+   "an": 17,
+   "b": 76,
+   "bn": 36
+  },
+  "d1461_b": {
+   "a": 35,
+   "an": 27,
+   "b": 51,
+   "bn": 34
+  },
+  "gaz_b": {
+   "a": 30,
+   "an": 16,
+   "b": 21,
+   "bn": 34
+  }
+ },
+ "brands": {
+  "barbour": {
+   "items": [
+    "beaufort",
+    "bedale",
+    "international",
+    "liddesdale",
+    "gilet"
+   ],
+   "n": 351
+  },
+  "patagonia": {
+   "items": [
+    "retrox",
+    "snapt",
+    "better",
+    "down",
+    "baggies"
+   ],
+   "n": 363
+  },
+  "the-north-face": {
+   "items": [
+    "nuptse",
+    "denali",
+    "glacier",
+    "gore",
+    "borealis"
+   ],
+   "n": 345
+  },
+  "levis": {
+   "items": [
+    "l501",
+    "l512",
+    "trucker",
+    "sherpa",
+    "ribcage"
+   ],
+   "n": 321
+  },
+  "carhartt": {
+   "items": [
+    "detroit",
+    "active",
+    "wiphood",
+    "wiptee"
+   ],
+   "n": 156
+  },
+  "ralph-lauren": {
+   "items": [
+    "quarter",
+    "cable",
+    "harrington",
+    "oxford",
+    "rugby"
+   ],
+   "n": 316
+  },
+  "nike": {
+   "items": [
+    "tech",
+    "am95",
+    "windrunner",
+    "dunk"
+   ],
+   "n": 145
+  },
+  "adidas": {
+   "items": [
+    "samba",
+    "gazelle",
+    "spezial",
+    "firebird"
+   ],
+   "n": 147
+  },
+  "stone-island": {
+   "items": [
+    "overshirt",
+    "knit",
+    "sitee"
+   ],
+   "n": 194
+  },
+  "dr-martens": {
+   "items": [
+    "d1460",
+    "jadon",
+    "d1461",
+    "chelsea",
+    "mie"
+   ],
+   "n": 351
+  },
+  "arcteryx": {
+   "items": [
+    "beta",
+    "atom",
+    "gamma",
+    "covert"
+   ],
+   "n": 284
+  },
+  "lululemon": {
+   "items": [
+    "align",
+    "define",
+    "scuba",
+    "belt"
+   ],
+   "n": 121
+  }
+ },
+ "total": 3094
+}

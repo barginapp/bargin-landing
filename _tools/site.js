@@ -1,6 +1,7 @@
 (function(){
 var U=navigator.userAgent,I=/iPhone|iPad|iPod/i.test(U)||(/Macintosh/.test(U)&&'ontouchend' in document);
 if(I&&!APPSTORE)document.body.classList.add('ios');
+if(!I&&!/Android/i.test(U))document.body.classList.add('desk');
 if(I&&APPSTORE)document.querySelectorAll('[data-get]').forEach(function(a){a.href=APPSTORE;a.textContent=a.textContent.replace('Get it on Google Play','Download on the App Store')});
 document.querySelectorAll('form.wl').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();
 var s=f.nextElementSibling,b=f.querySelector('button'),m=f.email.value.trim();if(m.indexOf('@')<1){s.textContent='Enter a valid email address.';return}
